@@ -1,0 +1,28 @@
+# Gradle & Loom
+.gradle/
+.architectury-transformer/
+build/
+**/build/
+out/
+
+# Runtime & logs
+logs/
+run/
+**/run/
+*.log
+*.log.gz
+
+# IDE
+.idea/
+*.iml
+*.ipr
+*.iws
+.vscode/
+.settings/
+.classpath
+.project
+bin/
+
+# OS
+.DS_Store
+Thumbs.db

@@ -1,0 +1,16 @@
+allprojects { p ->
+    if (p.name == 'common') {
+        p.afterEvaluate {
+            p.tasks.register('dumpRuntimeClasspath') {
+                group = 'verification'
+                description = 'Writes the :common runtime classpath to build/runtime-classpath.txt'
+                doLast {
+                    def out = new File(p.buildDir, 'runtime-classpath.txt')
+                    out.parentFile.mkdirs()
+                    out.text = p.sourceSets.main.runtimeClasspath.asPath
+                    println "runtime classpath written to ${out}"
+                }
+            }
+        }
+    }
+}

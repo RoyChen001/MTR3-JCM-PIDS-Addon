@@ -1,0 +1,20 @@
+{
+  "required": true,
+  "package": "com.jspids.fabric.mixin",
+  "compatibilityLevel": "JAVA_17",
+  "mixins": [
+    "MixinBlockPIDSBaseHorizontal",
+    "MixinPIDS1ATileEntity"
+  ],
+  "client": [
+    "MixinJobanCustomResources",
+    "MixinPIDSPreset",
+    "MixinRenderRVPIDS",
+    "MixinRenderLCDPIDS",
+    "MixinRenderPIDSBase",
+    "MixinPacketClient"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

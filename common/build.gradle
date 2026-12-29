@@ -1,0 +1,19 @@
+loom {
+    mixin {
+        defaultRefmapName.set("jspids-common-refmap.json")
+    }
+}
+
+dependencies {
+    modImplementation "net.fabricmc:fabric-loader:${rootProject.fabric_loader_version}"
+    modApi "${rootProject.architectury_id}:architectury:${rootProject.architectury_version}"
+    modImplementation "maven.modrinth:ymtr:${rootProject.ymtr_fabric_version}"
+
+    /* Rhino runs JCM 2.x-compatible PIDS scripts (com.jspids.script).
+       Compile-only here; fabric and forge shade & relocate it to com.jspids.lib.org.mozilla. */
+    implementation "org.mozilla:rhino:${rootProject.rhino_version}"
+}
+
+architectury {
+    common("fabric", "forge")
+}

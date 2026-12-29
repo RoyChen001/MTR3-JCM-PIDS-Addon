@@ -1,0 +1,45 @@
+modLoader = "javafml"
+loaderVersion = "[46,)"
+license = "MIT"
+
+[[mods]]
+modId = "jspids"
+version = "${version}"
+displayName = "YJCM PIDS Scripting Addon"
+authors = "YJCM-PIDS-Addon Contributors"
+description = "JCM 2.x-compatible PIDS scripting, JSON components, whole-screen pixelation, PIDS Projector, Config Tool, and AmberUI screens for YJCM."
+
+[[dependencies.jspids]]
+modId = "forge"
+mandatory = true
+versionRange = "[46,)"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.jspids]]
+modId = "minecraft"
+mandatory = true
+versionRange = "[1.20,1.20.2)"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.jspids]]
+modId = "architectury"
+mandatory = true
+versionRange = "[9,)"
+ordering = "AFTER"
+side = "BOTH"
+
+[[dependencies.jspids]]
+modId = "mtr"
+mandatory = true
+versionRange = "1.0"
+ordering = "AFTER"
+side = "BOTH"
+
+[[dependencies.jspids]]
+modId = "jsblock"
+mandatory = true
+versionRange = "[1.0,)"
+ordering = "AFTER"
+side = "BOTH"
