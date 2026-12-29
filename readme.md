@@ -59,86 +59,7 @@
 
 ---
 
-## 三、JCM 2.x PIDS 扩展包内置贴图缺失（紫黑块）排查与修复经验
-
-### 现象
-使用面向 JCM 2.x 编写的脚本型 PIDS 扩展包（例如 `HKL-LCD-PIDS-1.0.2.zip` 的 `hklcd` 预设）时，屏幕大部分内容渲染正常，但左上角时钟栏右侧的天气图标显示为 Minecraft 紫黑缺失贴图（`missingno`）。
-
-### 排查思路
-1. **定位脚本**：根据屏幕上的特征文案（如 `Displayed in DEP. Time`、`Please stand behind the yellow line`）在资源包中检索，定位到具体脚本（`assets/jsblock/scripts/hklcd.js`）。
-2. **核对贴图路径**：检查脚本中 `Texture.create(...).texture(...)` 传入的资源路径。`hklcd.js` 中 `weatherPath()` 引用的是 JCM 2.x 的内置路径：
-   - `jsblock:textures/block/pids/weather_sunny.png`
-   - `jsblock:textures/block/pids/weather_rainy.png`
-   - `jsblock:textures/block/pids/weather_thunder.png`
-3. **对比资源差异**：
-   - 上游 **YJCM / Joban Client 1.2.x** 的天气贴图位于 `assets/jsblock/textures/block/weather_*.png`，**不存在** `assets/jsblock/textures/block/pids/` 目录。
-   - `ScriptTextures.resolve()` 会直接向 `ResourceManager` 按 `assets/<namespace>/<path>` 查找文件；找不到时不会崩溃，而是保留未注册状态，导致渲染出紫黑缺失贴图。
-   - 同类 JCM 2.x 扩展包（如 `JPN_PIDS_HKL_IKST.zip`）也会直接引用 `jsblock:textures/block/pids/weather_*.png` 和 `jsblock:textures/block/pids/plat_circle.png`。
-
-### 解决方案
-在 `common/src/main/resources/assets/jsblock/textures/block/pids/` 下补全 JCM 2.x 的内置 PIDS 贴图，使其随 `YJCM-PIDS-Addon` 一起打包进 Fabric / Forge 产物：
-
-- `weather_sunny.png`
-- `weather_rainy.png`
-- `weather_raining.png`
-- `weather_thunder.png`
-- `plat_circle.png`
-- `black.png`
-- `rv_default.png`
-
-> **经验提示**：后续如遇到其他 JCM 2.x PIDS 扩展包出现局部紫黑贴图，可优先扫描该扩展包脚本中的 `jsblock:` 路径，确认是否引用了 JCM 2.x 独有、但上游 YJCM 1.2.x 缺失的内置资源。
-
----
-
-## 四、编译环境常见问题与常用指令
-
-### 问题 A：Loom 报 `This version of loom does not support the mixin remap type value`
-- **原因**：依赖 `maven.modrinth:ymtr:tW2FT3tx` 使用较新版本 Loom（1.4+）编译，其 `META-INF/MANIFEST.MF` 中包含 `Fabric-Loom-Mixin-Remap-Type: static`。旧版 `dev.architectury.loom` `1.0-SNAPSHOT` 无法识别该字段。
-- **解决**：将根目录 `build.gradle` 中的 Loom 插件版本升级为与 Gradle 8.8 兼容的 `1.6-SNAPSHOT`：
-  ```groovy
-  id "dev.architectury.loom" version "1.6-SNAPSHOT" apply false
-  ```
-
-### 问题 B：离线模式缺少 `ymtr` 缓存
-- **报错信息**：`Could not download ymtr-tW2FT3tx.jar (maven.modrinth:ymtr:tW2FT3tx): No cached version available for offline mode`
-- **解决**：首次构建时不要加 `-Offline` / `--offline`，让 Gradle 联网下载并缓存依赖；缓存完成后再使用离线参数。
-
-### 常用编译与打包指令（Windows PowerShell）
-
-进入项目根目录：
-```powershell
-cd YJCM-PIDS-Addon
-```
-
-**1. 完整编译并执行项目自带校验：**
-```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File .\tools\build-and-verify.ps1
-```
-（依赖已全部缓存后可加 `-Offline`。）
-
-**2. 仅编译打包：**
-```powershell
-.\gradlew.bat build --no-daemon --max-workers=1
-```
-如需通过本地代理（示例端口 `7890`）下载依赖：
-```powershell
-.\gradlew.bat build --no-daemon --max-workers=1 -Dhttps.proxyHost=127.0.0.1 -Dhttps.proxyPort=7890 -Dhttp.proxyHost=127.0.0.1 -Dhttp.proxyPort=7890
-```
-
-**3. 产物路径：**
-- 合并版（Forge + Fabric）：`build\YJCM-PIDS-Addon-1.20-1.0.0.jar`
-- 单独 Forge 版：`forge\build\libs\forge-1.20-1.0.0.jar`
-- 单独 Fabric 版：`fabric\build\libs\fabric-1.20-1.0.0.jar`
-
-**4. 仅修改资源文件时的快速更新（可选）：**
-若未改动任何 Java 代码、仅增删 `common/src/main/resources` 下的贴图等资源，可直接增量更新到已有 jar 进行快速验证：
-```powershell
-jar uf build\YJCM-PIDS-Addon-1.20-1.0.0.jar -C common\src\main\resources assets/jsblock/textures/block/pids
-```
-
----
-
-## 五、开源协议与致谢
+## 三、开源协议与致谢
 
 - 本项目采用 **MIT License**，详见 [LICENSE](LICENSE)。
 - PIDS 脚本引擎接口、组件系统、AmberUI 及部分内置 PIDS 贴图移植自 **Joban Client Mod (JCM) 2.x**（MIT License，Copyright (c) 2026 AmberFrost）。
@@ -146,7 +67,7 @@ jar uf build\YJCM-PIDS-Addon-1.20-1.0.0.jar -C common\src\main\resources assets/
 
 ---
 
-## 六、AI 辅助开发声明
+## 四、AI 辅助开发声明
 
 本项目在开发、问题排查、代码修改及文档编写过程中使用了 AI 辅助工具（AI-Assisted Development）。
 
