@@ -4,18 +4,6 @@
 
 ---
 
-## 环境与依赖
-
-| 项目 | 要求 / 说明 |
-| --- | --- |
-| **Minecraft** | `1.20` / `1.20.1` |
-| **加载器** | **Forge** (`>= 46`) / **Fabric**（Forgix 单包双端合并，直接放入 `mods/`） |
-| **Java** | 编译目标 Java 17 |
-| **必需前置** | **MTR 3.x**（基于 **YMTR 3.6.3** 开发测试）、**YJCM / Joban Client Mod 1.2.x**（`jsblock`）、**Architectury API** (`>= 9`)；Fabric 端另需 **Fabric API** |
-| **可选联动** | **StationData**（`stationdata`，软依赖，提供多语站名、注音、站号 `Numbering` 与线路扩展元数据）、**Mod Menu**（Fabric 端配置入口） |
-
----
-
 ## 一、核心功能
 
 ### 1. 兼容 JCM 2.x JavaScript 脚本型 PIDS
@@ -69,7 +57,7 @@ const destNum = arrival ? arrival.destinationNumbering : null; // 如 { numberin
 
 ## 二、客户端配置
 
-客户端配置独立保存在游戏目录的 `config/jspids.json`（与 YJCM 的 `config/jsclient.json` 相互隔离），可通过 **Fabric Mod Menu** 或 **Forge 模组列表 -> 配置** 在游戏内调整，也可直接编辑 JSON：
+客户端配置独立保存在游戏目录的 `config/jspids.json`，可通过 **Fabric Mod Menu** 或 **Forge 模组列表 -> 配置** 在游戏内调整：
 
 - `renderDisabled`：全局关闭扩展 PIDS 渲染
 - `scriptErrorNotifications`：是否在聊天栏提示 PIDS 脚本错误（默认 `true`）
