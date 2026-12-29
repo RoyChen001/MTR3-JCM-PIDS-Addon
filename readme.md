@@ -8,7 +8,7 @@
 
 ### 1. 兼容 JCM 2.x JavaScript 脚本型 PIDS
 - 支持加载资源包 `assets/jsblock/joban_custom_resources.json` 中的 `scriptFiles`、`scriptTexts` 与 `scriptInput`（注入为全局 `SCRIPT_INPUT`）。
-- 可直接运行 `HKL-LCD-PIDS`、`HKL-Split-Flap-Display`、`JPN_PIDS_HKL_IKST`、`JREAST_zairai_lcd_pids`、`JRWest_Style_LED_PIDS`、`JR_Hokkaido_like_PIDS`、`Kintetsu_Pids` 等主流第三方 JCM 2.x PIDS 扩展包。
+- 测试 `HKL-LCD-PIDS`、`HKL-Split-Flap-Display`、`JPN_PIDS_HKL_IKST`、`JREAST_zairai_lcd_pids`、`JRWest_Style_LED_PIDS`、`JR_Hokkaido_like_PIDS`、`Kintetsu_Pids` 等主流第三方 JCM 2.x PIDS 扩展包。
 - 内置补全 JCM 2.x 常用脚本与贴图资源（`assets/jsblock/scripts/pids_util.js`、`builtin/pids_1a.js` 及 `assets/jsblock/textures/block/pids/*`）。
 
 ### 2. 兼容 JCM 2.x JSON 组件化与基础换皮预设
