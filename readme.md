@@ -1,4 +1,4 @@
-# YJCM-PIDS-Addon
+# MTR3-JCM-PIDS-Addon
 
 面向 **MTR 3.x + YJCM（Joban Client Mod 1.2.x）** 的独立 PIDS 扩展模组（Mod ID: `jspids`，Forge / Fabric 双端合并），在不修改上游 YJCM 本体代码的前提下，将 **JCM 2.x（MTR 4）** 的脚本型与组件化 PIDS 体系移植到 Minecraft 1.20 / 1.20.1 的 MTR 3 环境中，并扩展了 LED 像素点阵化渲染、PIDS 投影仪、快捷配置工具、到站/发车自动切换预设，以及对 **MTR3-Line-and-Station-Data**（`StationData` / `LineData`）的零处理透传集成。
 
@@ -27,7 +27,7 @@
 - **脚本调试与安全防护**：内置脚本调试浮层（`ScriptDebugOverlay`）、聊天栏脚本错误通知与可开关的 Rhino 类访问沙箱。
 
 ### 5. 透传 `MTR3-Line-and-Station-Data`（软依赖，本模组不做数据处理）
-当模组环境中同时安装 **MTR3-Line-and-Station-Data** 时，`YJCM-PIDS-Addon` 仅通过极简加载器探测桥接（`DataModBridge`，按运行时 `forge.` / `fabric.` 前缀定位对应加载器副本）将以下两个只读全局对象原样透传给 Rhino 资源包脚本；本模组自身**不读取、不缓存、不整合**任何车站或线路数据，`PIDSWrapper` 保持纯净。未安装时自动绑定仅含 `isAvailable() == false` 与 `version() == 0` 的空壳对象。
+当模组环境中同时安装 **MTR3-Line-and-Station-Data** 时，`MTR3-JCM-PIDS-Addon` 仅通过极简加载器探测桥接（`DataModBridge`，按运行时 `forge.` / `fabric.` 前缀定位对应加载器副本）将以下两个只读全局对象原样透传给 Rhino 资源包脚本；本模组自身**不读取、不缓存、不整合**任何车站或线路数据，`PIDSWrapper` 保持纯净。未安装时自动绑定仅含 `isAvailable() == false` 与 `version() == 0` 的空壳对象。
 
 - **全局脚本对象 `StationData`**（`com.stationdata.api.StationDataJsApi`，只管车站）：
   - `isAvailable()`、`version()`、`station(stationId)`、`numberings(stationId, lineId)`、`allStations()`

@@ -85,7 +85,7 @@ subprojects {
 
 forgix {
     group = project.maven_group
-    mergedJarName = "YJCM-PIDS-Addon-${minecraft_version}-${project.mod_version}.jar"
+    mergedJarName = "MTR3-JCM-PIDS-Addon-${minecraft_version}-${project.mod_version}.jar"
     outputDir = "build"
 
     forge {

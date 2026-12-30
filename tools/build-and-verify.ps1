@@ -65,7 +65,7 @@ if (-not $SkipBuild) {
     if ($NativeExitCode -ne 0) { throw "Gradle build failed ($NativeExitCode)" }
 }
 
-$mergedJar = 'build\YJCM-PIDS-Addon-1.20-1.0.0.jar'
+$mergedJar = 'build\MTR3-JCM-PIDS-Addon-1.20-1.0.0.jar'
 if (-not (Test-Path $mergedJar)) {
     throw "Merged jar not found: $mergedJar"
 }

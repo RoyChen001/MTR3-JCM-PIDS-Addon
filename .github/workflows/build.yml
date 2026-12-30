@@ -51,7 +51,7 @@ jobs:
 
       - name: Verify license files in merged JAR
         run: |
-          JAR=$(ls build/YJCM-PIDS-Addon-*.jar | head -n1)
+          JAR=$(ls build/MTR3-JCM-PIDS-Addon-*.jar | head -n1)
           echo "Checking META-INF license entries in ${JAR}:"
           jar tf "$JAR" | grep '^META-INF/' | sort
           jar tf "$JAR" | grep -q '^META-INF/LICENSE-jspids$'
@@ -61,8 +61,8 @@ jobs:
       - name: Upload built JAR artifact
         uses: actions/upload-artifact@v4
         with:
-          name: YJCM-PIDS-Addon
-          path: build/YJCM-PIDS-Addon-*.jar
+          name: MTR3-JCM-PIDS-Addon
+          path: build/MTR3-JCM-PIDS-Addon-*.jar
 
       - name: Publish GitHub Release
         if: github.event_name != 'pull_request'
@@ -70,8 +70,8 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           VER="${{ steps.ver.outputs.version }}"
-          JAR=$(ls build/YJCM-PIDS-Addon-*.jar | head -n1)
+          JAR=$(ls build/MTR3-JCM-PIDS-Addon-*.jar | head -n1)
           gh release create "$VER" "$JAR" \
             --target "$GITHUB_SHA" \
-            --title "YJCM-PIDS-Addon ${VER}" \
+            --title "MTR3-JCM-PIDS-Addon ${VER}" \
             --generate-notes

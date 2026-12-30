@@ -1,6 +1,6 @@
 # Third-Party Notices
 
-`YJCM-PIDS-Addon` (`jspids`) is licensed under the MIT License (see `LICENSE`).
+`MTR3-JCM-PIDS-Addon` (`jspids`) is licensed under the MIT License (see `LICENSE`).
 The following third-party components and upstream projects are incorporated or referenced:
 
 ## 1. Joban Client Mod (JCM) 2.x

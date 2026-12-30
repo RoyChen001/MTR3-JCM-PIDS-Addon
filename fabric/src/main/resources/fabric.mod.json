@@ -2,8 +2,8 @@
   "schemaVersion": 1,
   "id": "jspids",
   "version": "${version}",
-  "name": "YJCM PIDS Scripting Addon",
-  "description": "JCM 2.x-compatible PIDS scripting, JSON components, whole-screen pixelation, PIDS Projector, Config Tool, and AmberUI screens for YJCM.",
+  "name": "MTR3 JCM PIDS Addon",
+  "description": "Unofficial JCM 2.x-compatible PIDS scripting, JSON components, whole-screen pixelation, PIDS Projector, Config Tool, and AmberUI screens for MTR 3.",
   "authors": [
     "RoyChen"
   ],

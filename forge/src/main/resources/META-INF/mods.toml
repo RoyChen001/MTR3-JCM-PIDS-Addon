@@ -5,9 +5,9 @@ license = "MIT"
 [[mods]]
 modId = "jspids"
 version = "${version}"
-displayName = "YJCM PIDS Scripting Addon"
+displayName = "MTR3 JCM PIDS Addon"
 authors = "RoyChen"
-description = "JCM 2.x-compatible PIDS scripting, JSON components, whole-screen pixelation, PIDS Projector, Config Tool, and AmberUI screens for YJCM."
+description = "Unofficial JCM 2.x-compatible PIDS scripting, JSON components, whole-screen pixelation, PIDS Projector, Config Tool, and AmberUI screens for MTR 3."
 
 [[dependencies.jspids]]
 modId = "forge"
