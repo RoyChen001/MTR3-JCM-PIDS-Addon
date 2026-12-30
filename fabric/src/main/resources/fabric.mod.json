@@ -5,7 +5,7 @@
   "name": "YJCM PIDS Scripting Addon",
   "description": "JCM 2.x-compatible PIDS scripting, JSON components, whole-screen pixelation, PIDS Projector, Config Tool, and AmberUI screens for YJCM.",
   "authors": [
-    "RoyChen001"
+    "RoyChen"
   ],
   "license": "MIT",
   "environment": "*",
