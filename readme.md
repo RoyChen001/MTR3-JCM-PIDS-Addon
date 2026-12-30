@@ -4,7 +4,7 @@
 ![Minecraft](https://img.shields.io/badge/Minecraft-1.20%20%7C%201.20.1-green.svg)
 ![Loaders](https://img.shields.io/badge/Loaders-Fabric%20%26%20Forge-orange.svg)
 
-面向 **MTR 3.x（Minecraft 1.20 / 1.20.1）** 的**非官方**第三方 PIDS 脚本与组件扩展模组（Mod ID: `jspids`，Fabric / Forge 双端合并 JAR），将 **JCM 2.x（MTR 4）** 的 JavaScript 脚本型与 JSON 组件化 PIDS 体系带入 MTR 3 环境，并扩展了全屏 LED 像素点阵化渲染、PIDS 投影仪、快捷配置工具、到站/发车自动切换预设，以及对 **MTR3-Line-and-Station-Data**（`StationData` / `LineData`）的只读透传集成。
+面向 **MTR 3.x（Minecraft 1.20 / 1.20.1）** 的**非官方**第三方 PIDS 脚本与组件扩展模组（Mod ID: `jspids`，Fabric / Forge 双端合并 JAR），将 **JCM 2.x（MTR 4）** 的 JavaScript 脚本型与 JSON 组件化 PIDS 体系带入 MTR 3 环境，并扩展了全屏 LED 像素点阵化渲染、PIDS 投影仪、快捷配置工具、到站/发车自动切换预设。
 
 > **免责声明**：本模组为非官方社区扩展，与上游 JCM 或 MTR 作者无隶属关系。发布包**不包含**任何上游模组的 `.class` 文件或专有资源，运行时仅通过最小化编译期存根与 Mixin 挂载 JCM 核心（MIT）接口。
 
@@ -29,7 +29,7 @@
 
 ### 1. 兼容 JCM 2.x JavaScript 脚本型 PIDS
 - 支持加载资源包 `assets/jsblock/joban_custom_resources.json` 中的 `scriptFiles`、`scriptTexts` 与 `scriptInput`（注入为全局 `SCRIPT_INPUT`）。
-- 兼容主流第三方 JCM 2.x PIDS 扩展包（已测试 `HKL-LCD-PIDS`、`HKL-Split-Flap-Display`、`JPN_PIDS_HKL_IKST`、`JREAST_zairai_lcd_pids`、`JRWest_Style_LED_PIDS`、`JR_Hokkaido_like_PIDS`、`Kintetsu_Pids` 等）。
+- 兼容主流第三方 JCM 2.x PIDS 扩展包（已测试 `HKL-LCD-PIDS`、`HKL-Split-Flap-Display`、`JPN_PIDS_HKL_IKST`、`JREAST_zairai_lcd_pids`、`JRWest_Style_LED_PIDS`、`JR_Hokkaido_like_PIDS`、`Kintetsu_Pids`）。
 - 内置补全 JCM 2.x 常用辅助脚本与贴图资源（`assets/jsblock/scripts/pids_util.js`、`builtin/pids_1a.js` 及 `assets/jsblock/textures/block/pids/*`）。
 - 脚本在独立后台线程异步执行，基于渲染线程构造的不可变帧快照（`PIDSWrapper`）录制绘制调用并在渲染线程回放，配备可开关的 Rhino 类访问沙箱。
 
@@ -48,23 +48,6 @@
 - **到站 / 发车自动切换预设（AutoSwitch）**：分别支持按「到站前倒计时 + 持续时间」与「关门前倒计时 + 持续时间 / 持续至列车关门」自动切换显示预设。
 - **全屏 LED 像素点阵化渲染**：支持 `square`（方形像素）与 `circle`（圆形 LED 灯珠），可在资源包全局、单预设 JSON 或客户端配置中指定分辨率/缩放。
 - **脚本调试与安全防护**：内置脚本调试浮层（`ScriptDebugOverlay`）、聊天栏脚本错误通知与可开关的 Rhino 类访问沙箱。
-
-### 5. 可选透传 `MTR3-Line-and-Station-Data`
-当模组环境中同时安装 **MTR3-Line-and-Station-Data** 时，`DataModBridge` 仅按运行时加载器前缀将以下两个只读全局对象原样透传给 Rhino 脚本；本模组自身**不读取、不缓存、不整合**任何车站或线路数据。未安装时自动绑定仅含 `isAvailable() == false` 与 `version() == 0` 的空壳对象。
-
-- **`StationData`**：`isAvailable()`、`version()`、`station(stationId)`、`numberings(stationId, lineId)`、`allStations()`
-- **`LineData`**：`isAvailable()`、`version()`、`line(lineId)`、`lineForRoute(routeId)`、`serviceForRoute(routeId)`、`allLines()`
-
-```javascript
-if (StationData.isAvailable()) {
-    const st = StationData.station(stationId);
-    const nums = StationData.numberings(stationId, lineId);
-}
-if (LineData.isAvailable()) {
-    const line = LineData.lineForRoute(routeId);
-    const svc = LineData.serviceForRoute(routeId);
-}
-```
 
 ---
 
@@ -102,11 +85,6 @@ if (LineData.isAvailable()) {
 ```bash
 ./gradlew clean build
 ```
-
-合并后的 Fabric + Forge JAR 输出位于 `build/MTR3-JCM-PIDS-Addon-<mc>-<version>.jar`。
-每次推送至 `main` 分支后，GitHub Actions 会自动构建、校验合并 JAR 内的 License 文件，并将产物发布至 [Releases](https://github.com/RoyChen001/MTR3-JCM-PIDS-Addon/releases)。
-
----
 
 ## 开源协议与致谢
 
