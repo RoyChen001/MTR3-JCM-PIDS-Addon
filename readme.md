@@ -1,6 +1,6 @@
 # YJCM-PIDS-Addon
 
-面向 **MTR 3.x + YJCM（Joban Client Mod 1.2.x）** 的独立 PIDS 扩展模组（Mod ID: `jspids`，Forge / Fabric 双端合并），在不修改上游 YJCM 本体代码的前提下，将 **JCM 2.x（MTR 4）** 的脚本型与组件化 PIDS 体系移植到 Minecraft 1.20 / 1.20.1 的 MTR 3 环境中，并扩展了 LED 像素点阵化渲染、PIDS 投影仪、快捷配置工具、到站/发车自动切换预设，以及对 **StationData** 结构化车站数据的可选集成。
+面向 **MTR 3.x + YJCM（Joban Client Mod 1.2.x）** 的独立 PIDS 扩展模组（Mod ID: `jspids`，Forge / Fabric 双端合并），在不修改上游 YJCM 本体代码的前提下，将 **JCM 2.x（MTR 4）** 的脚本型与组件化 PIDS 体系移植到 Minecraft 1.20 / 1.20.1 的 MTR 3 环境中，并扩展了 LED 像素点阵化渲染、PIDS 投影仪、快捷配置工具、到站/发车自动切换预设，以及对 **MTR3-Line-and-Station-Data**（`StationData` / `LineData`）的零处理透传集成。
 
 ---
 
@@ -26,31 +26,24 @@
 - **全屏 LED 像素点阵化渲染（Pixelation）**：支持 `square`（方形像素）与 `circle`（圆形 LED 灯珠），支持在资源包全局、单预设 JSON 或客户端配置中指定分辨率/缩放。
 - **脚本调试与安全防护**：内置脚本调试浮层（`ScriptDebugOverlay`）、聊天栏脚本错误通知与可开关的 Rhino 类访问沙箱。
 
-### 5. 可选集成 StationData 结构化车站数据（软依赖）
-当模组环境中同时安装 **StationData** 时，`YJCM-PIDS-Addon` 会自动探测并桥接其只读公共 API（兼容独立包与 Forgix 重定位包名）；未安装时完全静默回退，零硬依赖、零报错。
+### 5. 透传 `MTR3-Line-and-Station-Data`（软依赖，本模组不做数据处理）
+当模组环境中同时安装 **MTR3-Line-and-Station-Data** 时，`YJCM-PIDS-Addon` 仅通过极简加载器探测桥接（`DataModBridge`，按运行时 `forge.` / `fabric.` 前缀定位对应加载器副本）将以下两个只读全局对象原样透传给 Rhino 资源包脚本；本模组自身**不读取、不缓存、不整合**任何车站或线路数据，`PIDSWrapper` 保持纯净。未安装时自动绑定仅含 `isAvailable() == false` 与 `version() == 0` 的空壳对象。
 
-- **全局脚本对象 `StationData`**：
-  - 状态与版本：`StationData.isAvailable()`、`StationData.version()`
-  - 车站与换乘：`StationData.station(stationId)`、`StationData.interchangeStations(stationId)`、`StationData.allStations()`
-  - 线路与编号：`StationData.line(lineKey)`、`StationData.lineForRoute(routeId)`、`StationData.numbering(stationId, lineKey)`、`StationData.numberingForRoute(stationId, routeId)`、`StationData.allLines()`
-- **已同步挂载至 `PIDSWrapper` 帧快照（渲染线程一次性解析，异步脚本线程安全只读）**：
-  - `pids.station().stationData`（或 `.getStationData()`）：`StationExt`（包含 `ja` / `en` / `zh` / `ko` / `ruby` / `mtrBilingual` / `interchangeGroup`、`nameForLang(idx)`、`numbering(lineKey)`、`allNumberings()`、`allAreas()`）
-  - `pids.station().numbering(lineKey)`：按线路键查询当前车站的 `NumberingExt`
-  - `arrival.lineData` / `arrival.route().lineData`：`LineExt`（包含 `lineKey` / `symbol` / 四语与 `ruby` / 徽标 `shape`、`ringColor`、`bgColor`、`textColor`）
-  - `arrival.destinationStationData` / `arrival.destinationNumbering`：终到站扩展信息与按当前线路解析的终到站 `NumberingExt`
-  - `stop.numbering` / `stop.station.stationData`：沿途停靠站（`RouteStopInfo`）的站号与车站扩展信息
-- **核心约定**：
-  - `NumberingExt` 提供 `lineKey`、`numbering`（如 `"JY-20"`、`"F-16"`）、`prefix`、`number`、`compact`（如 `"JY20"`）及徽标样式字段（`shape`、`ringColor`、`bgColor`、`textColor`）。
-  - 传入 `null`、空字符串或 `"default"` 时，**严格返回 `null`**（`default` 永远不显示 Numbering）。
+- **全局脚本对象 `StationData`**（`com.stationdata.api.StationDataJsApi`，只管车站）：
+  - `isAvailable()`、`version()`、`station(stationId)`、`numberings(stationId, lineId)`、`allStations()`
+- **全局脚本对象 `LineData`**（`com.stationdata.api.LineDataJsApi`，专管线路）：
+  - `isAvailable()`、`version()`、`line(lineId)`、`lineForRoute(routeId)`、`serviceForRoute(routeId)`、`allLines()`
 
 ```javascript
-// 脚本中安全读取 StationData 扩展数据（兼容未安装 StationData 的环境）
-const st = pids.station();
-const sd = st ? st.stationData : null;
-const displayName = sd ? sd.nameForLang(2) : TextUtil.cycleString(pids.stationName()); // 0=ja, 1=en, 2=zh, 3=ko
-
-const arrival = pids.arrivals().get(0);
-const destNum = arrival ? arrival.destinationNumbering : null; // 如 { numbering: "F-16", shape: "circle", ringColor: "#9C5E31", ... }
+// 资源包脚本自行读取原始数据并按需拼装渲染
+if (StationData.isAvailable()) {
+    const st = StationData.station(stationId);
+    const nums = StationData.numberings(stationId, lineId); // 扁平原子数组: [{ prefix, number, shape, ringColor, ... }]
+}
+if (LineData.isAvailable()) {
+    const line = LineData.lineForRoute(routeId);
+    const svc = LineData.serviceForRoute(routeId);
+}
 ```
 
 ---
@@ -88,12 +81,12 @@ const destNum = arrival ? arrival.destinationNumbering : null; // 如 { numberin
   - `ScriptClassShutter` 对允许访问的 Java 类实施白名单+黑名单管控（按平台运行时类名动态注册，兼容 Fabric intermediary 映射与 Forgix 重定位包名）。
   - `ScriptPaths` 拦截 `..`、反斜杠与绝对路径等越界资源读取；`ScriptPackFiles` 为含大写字母的第三方脚本引用提供大小写容错回退。
 - **异步执行与不可变帧快照**：
-  - `PIDSWrapper` 在渲染线程构造时一次性解析车站、线路、到站与 `StationData` 扩展字段并固化为不可变快照，避免异步脚本线程并发读写 MTR `ClientData`。
+  - `PIDSWrapper` 在渲染线程构造时一次性解析 MTR 3 车站、线路与到站信息并固化为不可变快照，避免异步脚本线程并发读写 MTR `ClientData`。
   - `ScriptEngine` / `ScriptInstances` 在独立线程运行 `create` / `render` / `dispose`，通过 `ScriptRenderContext` 录制每帧的 `RecordedCall`，渲染线程按顺序回放并配合 `Z_ORDER_STEP`（`-0.0002F`）分离图层深度。
   - 对未对 `arrivals().get(i) == null` 做空值判定的第三方旧脚本，自动回退启用 `withLenientArrivals()` 容错，避免整块屏幕黑屏。
 - **已暴露的主要脚本全局对象**：
   - 绘制与画布：`Text`、`Texture`、`Rectangle`（`Rect`）、`QuadDrawCall`、`GraphicsTexture`（Java AWT `Graphics2D` 离屏动态纹理）、`Matrices`、`Vector3f`
-  - 数据与状态：`pids`（`PIDSWrapper`）、`MTRClientData`、`MinecraftClient`、`StationData`、`SCRIPT_INPUT`
+  - 数据与状态：`pids`（`PIDSWrapper`）、`MTRClientData`、`MinecraftClient`、`StationData`、`LineData`、`SCRIPT_INPUT`
   - 工具与系统：`Resources`、`TextUtil`、`Timing`、`StateTracker`、`CycleTracker`、`RateLimit`、`BackgroundWorker`、`TickableSoundInstance`、`Networking`、`Files`、`include`、`console`、`print`
 
 ### 3. JSON 组件化渲染、视觉增强与无头校验
