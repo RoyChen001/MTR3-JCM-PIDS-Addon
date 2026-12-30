@@ -431,25 +431,12 @@ public class PIDSWrapper {
 		 * method and feed the result straight to {@code .color(...)}.</p>
 		 */
 		public final int color;
-		/** Optional structured station metadata from StationData (null when mod/record absent). */
-		public final StationDataScriptBridge.StationExt stationData;
 
 		StationInfo(Station station) {
 			this.name = station.name == null ? "" : station.name;
 			this.id = station.id;
 			this.zone = station.zone;
 			this.color = station.color;
-			this.stationData = StationDataScriptBridge.station(station.id);
-		}
-
-		/** Read-only StationData view (4-lang names, ruby, Numberings, interchangeGroup, areas). */
-		public StationDataScriptBridge.StationExt getStationData() {
-			return stationData;
-		}
-
-		/** Exact line-scoped Numbering lookup; strictly returns null for "default" / empty / unknown. */
-		public StationDataScriptBridge.NumberingExt numbering(String lineKey) {
-			return stationData == null ? null : stationData.numbering(lineKey);
 		}
 
 		/** MTR 4 spells this {@code getName()}; both work here. */
@@ -665,12 +652,6 @@ public class PIDSWrapper {
 		private final RouteInfo route;
 		/** The destination platform snapshot, or {@code null}. */
 		private final PlatformInfo platform;
-		/** Optional StationData line metadata for this arrival's route. */
-		public final StationDataScriptBridge.LineExt lineData;
-		/** Optional StationData station metadata for this arrival's terminus station. */
-		public final StationDataScriptBridge.StationExt destinationStationData;
-		/** Optional line-scoped Numbering for this arrival's terminus station (null for default/unmapped). */
-		public final StationDataScriptBridge.NumberingExt destinationNumbering;
 
 		private Arrival() {
 			this.absent = true;
@@ -690,9 +671,6 @@ public class PIDSWrapper {
 			this.dwellHalfSeconds = 0;
 			this.route = null;
 			this.platform = null;
-			this.lineData = null;
-			this.destinationStationData = null;
-			this.destinationNumbering = null;
 		}
 
 		Arrival(ScheduleEntry entry) {
@@ -737,32 +715,6 @@ public class PIDSWrapper {
 			this.route = resolvedRoute == null
 					? null
 					: routeCache.computeIfAbsent(entry.routeId, ignored -> new RouteInfo(resolvedRoute));
-			this.lineData = this.route == null ? null : this.route.lineData;
-			StationDataScriptBridge.StationExt destStData = null;
-			StationDataScriptBridge.NumberingExt destNum = null;
-			if (this.route != null && this.route.getPlatformCount() > 0) {
-				final RouteStopInfo lastStop = this.route.getPlatforms().get(this.route.getPlatformCount() - 1);
-				if (lastStop != null) {
-					if (lastStop.station != null) {
-						destStData = lastStop.station.stationData;
-					}
-					destNum = lastStop.numbering;
-				}
-			}
-			this.destinationStationData = destStData;
-			this.destinationNumbering = destNum;
-		}
-
-		public StationDataScriptBridge.LineExt lineData() {
-			return lineData;
-		}
-
-		public StationDataScriptBridge.StationExt destinationStationData() {
-			return destinationStationData;
-		}
-
-		public StationDataScriptBridge.NumberingExt destinationNumbering() {
-			return destinationNumbering;
 		}
 
 		/** @return the placeholder handed out by a lenient wrapper */
@@ -949,15 +901,12 @@ public class PIDSWrapper {
 		public final String number;
 		/** The stops, resolved to station snapshots once. */
 		private final List<RouteStopInfo> stops;
-		/** Optional extensible line metadata from StationData (null when unmapped). */
-		public final StationDataScriptBridge.LineExt lineData;
 
 		RouteInfo(Route route) {
 			this.name = route == null || route.name == null ? "" : route.name;
 			this.color = route == null ? 0 : route.color;
 			this.id = route == null ? 0L : route.id;
 			this.number = route == null || route.lightRailRouteNumber == null ? "" : route.lightRailRouteNumber;
-			this.lineData = this.id == 0L ? null : StationDataScriptBridge.lineForRoute(this.id);
 			if (route == null || route.platformIds == null || route.platformIds.isEmpty()) {
 				this.stops = List.of();
 				return;
@@ -967,11 +916,6 @@ public class PIDSWrapper {
 				built.add(new RouteStopInfo(stop.platformId, this));
 			}
 			this.stops = List.copyOf(built);
-		}
-
-		/** Read-only line extension metadata from StationData, or null if unmapped. */
-		public StationDataScriptBridge.LineExt getLineData() {
-			return lineData;
 		}
 
 		/** {@code route.getPlatforms()} — the stops this service calls at, in order. */
@@ -1076,8 +1020,6 @@ public class PIDSWrapper {
 		 * that works, the same reason {@link #station} and {@link #route} are fields.</p>
 		 */
 		public final String stationName;
-		/** Optional line-scoped Numbering for this stop on this route (null if unmapped or default). */
-		public final StationDataScriptBridge.NumberingExt numbering;
 
 		RouteStopInfo(long platformId, RouteInfo routeRef) {
 			this.platformId = platformId;
@@ -1085,13 +1027,6 @@ public class PIDSWrapper {
 			this.station = resolved == null ? null : new StationInfo(resolved);
 			this.route = routeRef;
 			this.stationName = this.station == null || this.station.name == null ? "" : this.station.name;
-			this.numbering = (this.station != null && routeRef != null && routeRef.id != 0L)
-					? StationDataScriptBridge.numberingForRoute(this.station.id, routeRef.id)
-					: null;
-		}
-
-		public StationDataScriptBridge.NumberingExt getNumbering() {
-			return numbering;
 		}
 
 		/** {@code getStationName()} — MTR 4's spelling; this is what HKR prints. */

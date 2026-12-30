@@ -554,10 +554,9 @@ public final class ScriptEngine {
 		   without the global its first line throws. Same four methods and the same two
 		   directories as v2's FilesUtil; see FilesUtil for the path guard. */
 		ScriptableObject.putProperty(scope, "Files", new NativeJavaClass(scope, FilesUtil.class));
-		/* Optional StationData core mod bridge: exposes multilingual names, ruby, unlimited
-		   line-scoped Numberings (default never returns a Numbering), interchange groups,
-		   multi-rectangle areas, and extensible line metadata. */
-		ScriptableObject.putProperty(scope, "StationData", new NativeJavaClass(scope, StationDataScriptBridge.class));
+		/* Pass-through globals for optional MTR3-Line-and-Station-Data mod (no processing in addon). */
+		ScriptableObject.putProperty(scope, "StationData", new NativeJavaClass(scope, DataModBridge.stationDataClass()));
+		ScriptableObject.putProperty(scope, "LineData", new NativeJavaClass(scope, DataModBridge.lineDataClass()));
 		/* Packs log through console.debug/warn/error, and the calls sit in catch blocks -- so a
 		   missing console turns one failure into two and hides the first. */
 		ScriptableObject.putProperty(scope, "console", new NativeJavaClass(scope, Console.class));
