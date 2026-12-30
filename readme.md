@@ -98,9 +98,10 @@ if (LineData.isAvailable()) {
 
 ## 四、开源协议与致谢
 
-- 本项目采用 **MIT License**，详见 [LICENSE](LICENSE)。
-- PIDS 脚本引擎接口、组件系统、AmberUI 及部分内置 PIDS 贴图移植自 **Joban Client Mod (JCM) 2.x**（MIT License，Copyright (c) 2026 AmberFrost）。
-- 内嵌 JavaScript 运行时 **Mozilla Rhino 1.7.15** 采用 **MPL-2.0** 协议（打包时重定位至 `com.jspids.lib.org.mozilla.*`）。
+- 本项目采用 **MIT License**（Copyright (c) 2026 AmberFrost, StrikeSNC, AozoraSky；Copyright (c) 2026 RoyChen001），详见 [LICENSE](LICENSE) 与 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。
+- PIDS 脚本引擎接口、组件系统、AmberUI 及部分内置 PIDS 贴图移植自 **Joban Client Mod (JCM) 2.x**（MIT License）。
+- 内嵌 JavaScript 运行时 **Mozilla Rhino 1.7.15** 采用 **MPL-2.0** 协议（源码：https://github.com/mozilla/rhino，打包时重定位至 `com.jspids.lib.org.mozilla.*`）。
+- 运行时依赖上游 **Yomi's Minecraft Transit Railway (YMTR)** 与 **Yomi's Joban Client Mod (YJCM)**（本 JAR 不包含上游 YJCM / YMTR 任何 `.class` 文件）。
 
 ---
 

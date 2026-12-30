@@ -17,3 +17,13 @@ dependencies {
 architectury {
     common("fabric", "forge")
 }
+
+processResources {
+    from(rootProject.file("LICENSE")) {
+        into "META-INF"
+        rename { "LICENSE-jspids" }
+    }
+    from(rootProject.file("THIRD_PARTY_NOTICES.md")) {
+        into "META-INF"
+    }
+}

@@ -6,7 +6,7 @@ license = "MIT"
 modId = "jspids"
 version = "${version}"
 displayName = "YJCM PIDS Scripting Addon"
-authors = "YJCM-PIDS-Addon Contributors"
+authors = "RoyChen001"
 description = "JCM 2.x-compatible PIDS scripting, JSON components, whole-screen pixelation, PIDS Projector, Config Tool, and AmberUI screens for YJCM."
 
 [[dependencies.jspids]]
