@@ -59,6 +59,14 @@ processResources {
     }
     inputs.property("mod_version", project.mod_version)
     inputs.property("minecraft_version", rootProject.minecraft_version)
+    from(rootProject.file("LICENSE")) {
+        into "META-INF"
+        rename { "LICENSE-jspids" }
+    }
+    from(rootProject.file("THIRD_PARTY_NOTICES.md")) {
+        into "META-INF"
+    }
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
 }
 
 shadowJar {
@@ -67,6 +75,7 @@ shadowJar {
     configurations = [project.configurations.shadowCommon]
     relocate "org.mozilla", "com.jspids.lib.org.mozilla"
     archiveClassifier = "dev-shadow"
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
 }
 
 remapJar {

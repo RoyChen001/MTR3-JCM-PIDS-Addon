@@ -10,6 +10,9 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 25
+    permissions:
+      contents: write
 
     steps:
       - name: Checkout repository
@@ -20,7 +23,9 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
-          cache: gradle
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
 
       - name: Compute version (yyMMdd-NN)
         id: ver
@@ -42,10 +47,31 @@ jobs:
         run: chmod +x gradlew
 
       - name: Build merged JAR
-        run: ./gradlew clean build -Pmod_version="${{ steps.ver.outputs.version }}" --no-daemon --max-workers=1
+        run: ./gradlew clean build -Pmod_version="${{ steps.ver.outputs.version }}" --no-daemon --console=plain
+
+      - name: Verify license files in merged JAR
+        run: |
+          JAR=$(ls build/YJCM-PIDS-Addon-*.jar | head -n1)
+          echo "Checking META-INF license entries in ${JAR}:"
+          jar tf "$JAR" | grep '^META-INF/' | sort
+          jar tf "$JAR" | grep -q '^META-INF/LICENSE-jspids$'
+          jar tf "$JAR" | grep -q '^META-INF/THIRD_PARTY_NOTICES.md$'
+          jar tf "$JAR" | grep -q '^META-INF/LICENSE.txt$'
 
       - name: Upload built JAR artifact
         uses: actions/upload-artifact@v4
         with:
           name: YJCM-PIDS-Addon
           path: build/YJCM-PIDS-Addon-*.jar
+
+      - name: Publish GitHub Release
+        if: github.event_name != 'pull_request'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          VER="${{ steps.ver.outputs.version }}"
+          JAR=$(ls build/YJCM-PIDS-Addon-*.jar | head -n1)
+          gh release create "$VER" "$JAR" \
+            --target "$GITHUB_SHA" \
+            --title "YJCM-PIDS-Addon ${VER}" \
+            --generate-notes

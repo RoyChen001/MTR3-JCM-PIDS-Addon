@@ -55,12 +55,21 @@ processResources {
             "mc_version": rootProject.mc_requirement
         )
     }
+    from(rootProject.file("LICENSE")) {
+        into "META-INF"
+        rename { "LICENSE-jspids" }
+    }
+    from(rootProject.file("THIRD_PARTY_NOTICES.md")) {
+        into "META-INF"
+    }
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
 }
 
 shadowJar {
     configurations = [project.configurations.shadowCommon]
     relocate "org.mozilla", "com.jspids.lib.org.mozilla"
     archiveClassifier = "dev-shadow"
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
 }
 
 remapJar {
