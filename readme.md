@@ -10,21 +10,6 @@
 
 ---
 
-## 环境与依赖
-
-| 依赖 | 类型 | 说明 |
-| --- | --- | --- |
-| Minecraft `1.20` / `1.20.1` | 必需 | — |
-| Fabric Loader **或** Forge | 必需 | 合并 JAR 同时支持 Fabric 与 Forge（Forge 需 `>= 46`） |
-| Architectury API `>= 9` | 必需 | 跨加载器运行库 |
-| Fabric API | 必需（Fabric） | — |
-| Minecraft Transit Railway (`mtr`) | 必需 | MTR 3.x 运行环境 |
-| Joban Client Mod (`jsblock`) | 必需 | JCM 1.2.x 基础方块与预设注册体系 |
-| Mod Menu | 可选（Fabric） | 游戏内配置界面入口 |
-| `MTR3-Line-and-Station-Data` | 可选 | 向 PIDS 脚本透传 `StationData` / `LineData` 只读全局对象 |
-
----
-
 ## 核心功能
 
 ### 1. 兼容 JCM 2.x JavaScript 脚本型 PIDS
